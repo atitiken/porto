@@ -1,0 +1,55 @@
+export const THEMES = {
+  carbon: {
+    id: "carbon",
+    label: "Carbon Amber",
+    badge: "carbon",
+    vars: {
+      "--term-bg": "#09090b",
+      "--term-surface": "#0c0c0e",
+      "--term-elevated": "#141417",
+      "--term-border": "#262626",
+      "--term-active": "#e5c07b",
+      "--term-accent": "#e5c07b",
+      "--term-secondary": "#87af87",
+      "--term-warn": "#d7875f",
+      "--term-text": "#d4d4d8",
+      "--term-muted": "#71717a",
+    },
+  },
+  mono: {
+    id: "mono",
+    label: "Monochrome Void",
+    badge: "mono",
+    vars: {
+      "--term-bg": "#050505",
+      "--term-surface": "#080808",
+      "--term-elevated": "#141414",
+      "--term-border": "#242424",
+      "--term-active": "#fafafa",
+      "--term-accent": "#fafafa",
+      "--term-secondary": "#a1a1aa",
+      "--term-warn": "#d4d4d8",
+      "--term-text": "#e4e4e7",
+      "--term-muted": "#71717a",
+    },
+  },
+  tty: {
+    id: "tty",
+    label: "TTY Phosphor",
+    badge: "tty",
+    vars: {
+      "--term-bg": "#040704",
+      "--term-surface": "#070b07",
+      "--term-elevated": "#0c140c",
+      "--term-border": "#1b2e1b",
+      "--term-active": "#4ade80",
+      "--term-accent": "#4ade80",
+      "--term-secondary": "#86efac",
+      "--term-warn": "#eab308",
+      "--term-text": "#d1fae5",
+      "--term-muted": "#4b7a57",
+    },
+  },
+};
+
+export const THEME_ORDER = ["carbon", "mono", "tty"];

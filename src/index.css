@@ -2,52 +2,96 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --term-bg: #09090b;
+  --term-surface: #0c0c0e;
+  --term-elevated: #141417;
+  --term-border: #262626;
+  --term-active: #e5c07b;
+  --term-accent: #e5c07b;
+  --term-secondary: #87af87;
+  --term-warn: #d7875f;
+  --term-text: #d4d4d8;
+  --term-muted: #71717a;
+}
 
 html,
 body {
   margin: 0;
   padding: 0;
-  font-family: "Space Grotesk", sans-serif;
-  background: #0a0a0a;
-  color: #f3f4f6;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  background-color: var(--term-bg);
+  color: var(--term-text);
+  overflow-x: hidden;
 }
 
-@layer utilities {
-  @keyframes blink {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
-  }
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
 
-  .animate-blink {
-    animation: blink 0.8s step-end infinite;
-  }
+::-webkit-scrollbar-track {
+  background: var(--term-bg);
+}
 
-  @keyframes loading {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(250%);
-    }
-  }
+::-webkit-scrollbar-thumb {
+  background: var(--term-border);
+}
 
-  .animate-loading-bar {
-    animation: loading 0.8s ease infinite;
+::-webkit-scrollbar-thumb:hover {
+  background: var(--term-muted);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
   }
 }
 
-.reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.7s ease, transform 0.7s ease;
+.animate-cursor {
+  animation: cursor-blink 1s step-end infinite;
 }
 
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
+[data-theme="tty"] .crt-overlay {
+  background-image: linear-gradient(
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.24) 50%
+  );
+  background-size: 100% 3px;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-family: "Space Grotesk", Arial, sans-serif !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
 }
