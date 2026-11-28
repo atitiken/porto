@@ -2,21 +2,59 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/thumbnail.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aeriel Nathen — AI Research Engineer (aeriel@arch-ai:~)</title>
     <meta
       name="description"
-      content="Aeriel Nathen — AI Research Engineer & Data Scientist. Interactive tmux/lazygit Linux terminal portfolio featuring custom Vision Transformer research, 2025–2026 engineering devlog, and CV."
+      content="Aeriel Nathen — AI Research Engineer & Data Scientist. Interactive tmux/lazygit Linux terminal portfolio featuring custom Vision Transformer research, 2025–2026 engineering devlog, and masked CV."
     />
+    <meta name="theme-color" content="#09090b" />
+    <link rel="canonical" href="https://aerieln.vercel.app/" />
+
+    <!-- App Icons & Manifest -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Open Graph & Twitter Previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aerieln.vercel.app/" />
+    <meta property="og:title" content="Aeriel Nathen — AI Research Engineer & Data Scientist" />
+    <meta
+      property="og:description"
+      content="Custom Vision Transformers (~9.60M Tiny), production clinical AI microservices (153.6 req/s), on-prem FastMCP/Ollama/LiteLLM agents, and 2025–2026 engineering devlog."
+    />
+    <meta property="og:image" content="https://aerieln.vercel.app/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aeriel Nathen — AI Research Engineer & Data Scientist" />
+    <meta
+      name="twitter:description"
+      content="Interactive Linux tmux terminal portfolio featuring custom ViT research, production clinical AI, and 2025–2026 devlog."
+    />
+    <meta name="twitter:image" content="https://aerieln.vercel.app/og-preview.png" />
+
+    <!-- Fonts: JetBrains Mono (terminal chrome/code) + IBM Plex Sans (long-form prose/CV) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>aeriel@arch-ai:~</title>
+
+    <!-- Pre-paint theme sync to prevent flash on reload -->
+    <script>
+      try {
+        var t = localStorage.getItem("aeriel-term-theme");
+        if (t === "mono" || t === "tty" || t === "carbon") {
+          document.documentElement.setAttribute("data-theme", t);
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body class="bg-[#09090b] text-[#d4d4d8] antialiased selection:bg-[#e5c07b] selection:text-[#09090b]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

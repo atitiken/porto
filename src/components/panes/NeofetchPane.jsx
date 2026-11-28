@@ -1,113 +1,170 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion as Motion } from "framer-motion";
-import profilePic from "../../assets/foto.jpg";
+import profilePic from "../../assets/foto.webp";
 import { PROFILE } from "../../data/portfolioData";
+import { THEMES } from "../../data/themes";
 
 const ASCII_CHARS = "@%#*+=-:. ";
 
 const LAUNCH_ITEMS = [
-  { id: "devlog", cmd: "journalctl --since='2025-01'", desc: "1+ Year Monthly Engineering & Research Devlog" },
-  { id: "projects", cmd: "ls ~/projects/", desc: "Published Papers, Anonymized Enterprise AI & Archive" },
-  { id: "cv", cmd: "cat ~/cv.md", desc: "Public-Safe Interactive CV + A4 Print Export" },
-  { id: "vit", cmd: "vit --stages", desc: "4-Stage Proposed Computer Vision Model Diagram" },
+  {
+    id: "devlog",
+    title: "1+ Year Engineering & Research Devlog",
+    cmd: "journalctl --since='2025-01'",
+  },
+  {
+    id: "projects",
+    title: "Published Papers, Production AI & Archive",
+    cmd: "ls ~/projects/",
+  },
+  {
+    id: "vit",
+    title: "4-Stage Proposed Vision Transformer Diagram",
+    cmd: "vit --stages",
+  },
+  {
+    id: "cv",
+    title: "Interactive Masked CV & A4 Print Export",
+    cmd: "cat ~/cv.md",
+  },
+  {
+    id: "contact",
+    title: "Direct Contact & Email Dispatch",
+    cmd: "./contact.sh",
+  },
 ];
 
-export const NeofetchPane = ({ onNavigate, onRunCommand }) => {
+export const NeofetchPane = ({ themeId = "carbon", onNavigate, onRunCommand }) => {
   const [asciiMode, setAsciiMode] = useState(false);
   const [asciiLines, setAsciiLines] = useState([]);
   const [hoveredIdx, setHoveredIdx] = useState(0);
+  const imgRef = useRef(null);
   const canvasRef = useRef(null);
 
-  useEffect(() => {
-    if (!asciiMode || asciiLines.length > 0) return;
-    const img = new Image();
-    img.src = profilePic;
-    img.onload = () => {
-      const cols = 42;
-      const rows = 22;
-      const canvas = canvasRef.current || document.createElement("canvas");
-      canvas.width = cols;
-      canvas.height = rows;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, cols, rows);
-      const { data } = ctx.getImageData(0, 0, cols, rows);
-      const lines = [];
-      for (let y = 0; y < rows; y++) {
-        let rowStr = "";
-        for (let x = 0; x < cols; x++) {
-          const i = (y * cols + x) * 4;
-          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          const charIdx = Math.min(
-            ASCII_CHARS.length - 1,
-            Math.floor(((255 - lum) / 255) * (ASCII_CHARS.length - 1))
-          );
-          rowStr += ASCII_CHARS[charIdx];
-        }
-        lines.push(rowStr);
+  const sampleAscii = (imgEl) => {
+    if (!imgEl || !imgEl.naturalWidth) return;
+    const cols = 42;
+    const rows = 22;
+    const canvas = canvasRef.current || document.createElement("canvas");
+    canvas.width = cols;
+    canvas.height = rows;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(imgEl, 0, 0, cols, rows);
+    const { data } = ctx.getImageData(0, 0, cols, rows);
+    const lines = [];
+    for (let y = 0; y < rows; y++) {
+      let rowStr = "";
+      for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4;
+        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const charIdx = Math.min(
+          ASCII_CHARS.length - 1,
+          Math.floor(((255 - lum) / 255) * (ASCII_CHARS.length - 1))
+        );
+        rowStr += ASCII_CHARS[charIdx];
       }
-      setAsciiLines(lines);
-    };
-  }, [asciiMode, asciiLines.length]);
+      lines.push(rowStr);
+    }
+    setAsciiLines(lines);
+  };
+
+  const handleToggleAscii = () => {
+    setAsciiMode((prev) => {
+      const next = !prev;
+      if (next && asciiLines.length === 0) {
+        if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
+          sampleAscii(imgRef.current);
+        } else {
+          const img = new Image();
+          img.onload = () => sampleAscii(img);
+          img.src = profilePic;
+        }
+      }
+      return next;
+    });
+  };
+
+  const ansiPalette = (THEMES[themeId] || THEMES.carbon).ansiPalette;
 
   return (
     <div className="space-y-5 text-xs">
       {/* Prompt */}
-      <div className="flex items-center justify-between flex-wrap gap-2 border-b border-term-border pb-2">
+      <div className="flex items-center justify-between flex-wrap gap-2 border-b border-term-border pb-2.5">
         <div>
           <span className="text-term-secondary">aeriel@arch-ai</span>
           <span className="text-term-muted">:</span>
           <span className="text-term-active">~</span>$ neofetch
         </div>
-        <span className="text-term-secondary text-[11px]">
-          ● status: open to AI/ML research &amp; engineering
-        </span>
+        <button
+          type="button"
+          onClick={() => onNavigate("contact")}
+          className="min-h-[28px] px-1.5 text-xs text-term-secondary hover:text-term-active transition-colors"
+        >
+          <span aria-hidden="true">● </span>status: open to AI/ML research &amp; engineering
+        </button>
       </div>
 
       {/* Neofetch Split */}
       <div className="flex flex-col md:flex-row gap-5 items-start">
-        <div className="shrink-0 space-y-1.5">
+        <div className="shrink-0">
           <button
             type="button"
-            onClick={() => setAsciiMode((prev) => !prev)}
-            className="block w-44 h-44 border border-term-border hover:border-term-active bg-term-surface overflow-hidden text-left focus:outline-none transition-colors"
+            aria-pressed={asciiMode}
+            onClick={handleToggleAscii}
+            className="group block w-44 border border-term-border-control hover:border-term-active bg-term-surface overflow-hidden text-left transition-colors"
             title="Toggle photo / live ASCII matrix"
           >
-            {!asciiMode ? (
+            <div className="w-44 h-44 overflow-hidden relative bg-term-bg">
               <img
+                ref={imgRef}
                 src={profilePic}
-                alt={PROFILE.name}
-                className="w-full h-full object-cover grayscale-[20%] contrast-110"
+                alt={`Portrait of ${PROFILE.name}`}
+                width={176}
+                height={176}
+                decoding="async"
+                className={`w-full h-full object-cover grayscale-[15%] contrast-110 ${
+                  asciiMode ? "hidden" : "block"
+                }`}
               />
-            ) : (
-              <pre className="w-full h-full p-1.5 text-[6px] leading-[7px] text-term-active bg-[#050505] flex flex-col justify-center overflow-hidden font-mono select-none">
-                {asciiLines.length > 0 ? asciiLines.join("\n") : "sampling..."}
-              </pre>
-            )}
+              {asciiMode && (
+                <>
+                  <span className="sr-only">Portrait of {PROFILE.name} rendered in ASCII art mode</span>
+                  <pre
+                    aria-hidden="true"
+                    className="w-full h-full p-1.5 text-[6px] leading-[7.5px] text-term-active bg-term-bg flex flex-col justify-center overflow-hidden font-mono select-none"
+                  >
+                    {asciiLines.length > 0 ? asciiLines.join("\n") : "sampling..."}
+                  </pre>
+                </>
+              )}
+            </div>
+            <div className="min-h-[30px] text-xs text-term-muted group-hover:text-term-active flex items-center justify-between border-t border-term-border px-2 py-1 transition-colors">
+              <span>{asciiMode ? "view: ascii_tty" : "view: rgb_raw"}</span>
+              <span>[toggle]</span>
+            </div>
           </button>
-          <button
-            type="button"
-            onClick={() => setAsciiMode((prev) => !prev)}
-            className="w-44 text-[11px] text-term-muted hover:text-term-active flex items-center justify-between border border-term-border px-2 py-0.5"
-          >
-            <span>{asciiMode ? "view: ascii_tty" : "view: rgb_raw"}</span>
-            <span>[toggle]</span>
-          </button>
-          <canvas ref={canvasRef} className="hidden" />
+          <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
         </div>
 
         {/* Spec Table */}
-        <div className="flex-1 w-full space-y-2.5">
+        <div className="flex-1 w-full space-y-3 min-w-0">
           <div>
             <div className="text-term-active font-bold">
               {PROFILE.username}@{PROFILE.hostname}
             </div>
-            <div className="text-term-muted">─────────────────────────────</div>
-            <h1 className="text-lg sm:text-xl font-bold text-term-text mt-1">
-              {PROFILE.name} <span className="text-term-muted font-normal">— {PROFILE.role}</span>
+            <div className="text-term-border-control select-none" aria-hidden="true">
+              ─────────────────────────────
+            </div>
+            <h1 className="font-sans text-xl sm:text-2xl font-bold text-term-text mt-1 tracking-tight">
+              {PROFILE.name}
             </h1>
+            <p className="font-sans text-sm text-term-muted font-medium">
+              {PROFILE.role}
+            </p>
           </div>
 
-          <dl className="space-y-1">
+          <dl className="space-y-1.5 text-xs">
             {PROFILE.neofetch.map((item) => (
               <div key={item.key} className="flex flex-col sm:flex-row sm:gap-3">
                 <dt className="text-term-active font-semibold sm:w-20 shrink-0">
@@ -118,66 +175,63 @@ export const NeofetchPane = ({ onNavigate, onRunCommand }) => {
             ))}
           </dl>
 
-          {/* Terminal 8-color ANSI blocks */}
-          <div className="flex items-center pt-1">
-            {["#18181b", "#d7875f", "#87af87", "#e5c07b", "#71717a", "#a1a1aa", "#d4d4d8", "#fafafa"].map(
-              (hex) => (
-                <span
-                  key={hex}
-                  className="w-5 h-3 inline-block"
-                  style={{ backgroundColor: hex }}
-                />
-              )
-            )}
+          {/* Theme-synced 8-color ANSI blocks */}
+          <div className="flex items-center pt-1" aria-hidden="true">
+            {ansiPalette.map((hex, i) => (
+              <span
+                key={`${hex}-${i}`}
+                className="w-5 h-3 inline-block"
+                style={{ backgroundColor: hex }}
+              />
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Summary line */}
-      <div className="border-l-2 border-term-active pl-3 py-0.5 text-term-muted leading-relaxed">
-        <span className="text-term-text">{PROFILE.summary}</span>
+      {/* Summary in readable IBM Plex Sans */}
+      <div className="border-l-2 border-term-active pl-3.5 py-0.5 max-w-[68ch]">
+        <p className="font-sans text-sm text-term-text leading-relaxed">{PROFILE.summary}</p>
       </div>
 
-      {/* fzf-style Flat Interactive Launcher List */}
+      {/* Dual-coded Quick Jump Launcher */}
       <div className="space-y-1 pt-1">
-        <div className="text-[11px] text-term-muted pb-1 border-b border-term-border">
-          # quick jump (click or type command below)
+        <div className="text-xs text-term-muted pb-1.5 border-b border-term-border">
+          # quick jump — click a section or type commands below
         </div>
-        {LAUNCH_ITEMS.map((item, idx) => {
-          const isSelected = hoveredIdx === idx;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onMouseEnter={() => setHoveredIdx(idx)}
-              onClick={() => (item.id === "vit" ? onRunCommand("vit") : onNavigate(item.id))}
-              className="relative w-full text-left px-2 py-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-mono"
-            >
-              {isSelected && (
-                <Motion.span
-                  layoutId="neofetch-fzf-cursor"
-                  transition={{ type: "spring", stiffness: 520, damping: 38 }}
-                  className="absolute inset-0 bg-term-active"
-                />
-              )}
-              <span
-                className={`relative z-10 font-semibold ${
-                  isSelected ? "text-term-bg" : "text-term-active"
+        <div className="divide-y divide-term-border/60">
+          {LAUNCH_ITEMS.map((item, idx) => {
+            const isSelected = hoveredIdx === idx;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onFocus={() => setHoveredIdx(idx)}
+                onClick={() => (item.id === "vit" ? onRunCommand("vit") : onNavigate(item.id))}
+                className={`relative w-full min-h-[38px] text-left px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors ${
+                  isSelected ? "bg-term-active/15" : "hover:bg-term-elevated"
                 }`}
               >
-                {isSelected ? "> " : "  "}
-                {item.cmd}
-              </span>
-              <span
-                className={`relative z-10 text-[11px] ${
-                  isSelected ? "text-term-bg/85" : "text-term-muted"
-                }`}
-              >
-                {item.desc}
-              </span>
-            </button>
-          );
-        })}
+                {isSelected && (
+                  <Motion.span
+                    layoutId="neofetch-fzf-rail"
+                    transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                    className="absolute left-0 top-0 bottom-0 w-0.5 bg-term-active"
+                  />
+                )}
+                <span className="relative z-10 font-sans text-sm font-medium text-term-text">
+                  <span className="font-mono text-xs text-term-active mr-1.5" aria-hidden="true">
+                    {isSelected ? ">" : " "}
+                  </span>
+                  {item.title}
+                </span>
+                <span className="relative z-10 font-mono text-xs text-term-muted sm:text-term-active shrink-0">
+                  {item.cmd}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

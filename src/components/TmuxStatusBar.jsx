@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import { QUICK_COMMANDS, getAutocompleteSuggestions } from "../data/virtualFs";
 
@@ -6,6 +6,8 @@ export const TmuxStatusBar = ({
   cwd,
   workspace,
   cliOutput,
+  drawerOpen,
+  onSetDrawerOpen,
   onRunCommand,
   onClearOutput,
   inputRef,
@@ -13,12 +15,11 @@ export const TmuxStatusBar = ({
   const [input, setInput] = useState("");
   const [history, setHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const fallbackRef = useRef(null);
   const logContainerRef = useRef(null);
   const activeRef = inputRef || fallbackRef;
 
-  const suggestions = getAutocompleteSuggestions(input, cwd);
+  const suggestions = useMemo(() => getAutocompleteSuggestions(input, cwd), [input, cwd]);
 
   useEffect(() => {
     if (drawerOpen && logContainerRef.current) {
@@ -35,9 +36,9 @@ export const TmuxStatusBar = ({
     setInput("");
     const result = onRunCommand(cmd, nextHistory);
     if (result?.clear) {
-      setDrawerOpen(false);
+      onSetDrawerOpen(false);
     } else if (result?.lines?.length) {
-      setDrawerOpen(true);
+      onSetDrawerOpen(true);
     }
   };
 
@@ -92,23 +93,23 @@ export const TmuxStatusBar = ({
             className="border-b border-term-border bg-term-bg overflow-hidden"
           >
             <div className="px-3 py-2">
-              <div className="flex items-center justify-between text-[11px] text-term-muted border-b border-term-border pb-1 mb-1.5">
-                <span className="text-term-active">[stdout buffer]</span>
-                <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between text-xs text-term-muted border-b border-term-border pb-1.5 mb-2">
+                <span className="text-term-active font-semibold">[stdout buffer]</span>
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       onClearOutput();
-                      setDrawerOpen(false);
+                      onSetDrawerOpen(false);
                     }}
-                    className="hover:text-term-active"
+                    className="min-h-[28px] px-2 hover:text-term-active transition-colors"
                   >
                     [clear]
                   </button>
                   <button
                     type="button"
-                    onClick={() => setDrawerOpen(false)}
-                    className="hover:text-term-active"
+                    onClick={() => onSetDrawerOpen(false)}
+                    className="min-h-[28px] px-2 hover:text-term-active transition-colors"
                   >
                     [close]
                   </button>
@@ -117,7 +118,9 @@ export const TmuxStatusBar = ({
 
               <div
                 ref={logContainerRef}
-                className="max-h-40 overflow-y-auto space-y-1 text-xs font-mono"
+                role="status"
+                aria-live="polite"
+                className="max-h-44 overflow-y-auto space-y-1.5 text-xs font-mono"
               >
                 {cliOutput.map((entry, idx) => (
                   <div key={idx} className="space-y-0.5">
@@ -153,17 +156,19 @@ export const TmuxStatusBar = ({
         )}
       </AnimatePresence>
 
-      {/* Command bar + quick aliases */}
-      <div className="px-3 py-1.5 space-y-1">
-        <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar text-[11px]">
-          <div className="flex items-center gap-2">
-            <span className="text-term-muted shrink-0">keys: 1-6 tab • j/k row •</span>
+      {/* Command bar + streamlined shortcuts */}
+      <div className="px-3 py-2 space-y-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="hidden lg:inline text-term-muted shrink-0">
+              keys: 1-6 tab • j/k row • Esc close •
+            </span>
             {QUICK_COMMANDS.map((cmd) => (
               <button
                 key={cmd}
                 type="button"
                 onClick={() => submitCommand(cmd)}
-                className="text-term-muted hover:text-term-active transition-colors whitespace-nowrap"
+                className="min-h-[28px] px-1.5 text-term-muted hover:text-term-active hover:bg-term-elevated transition-colors whitespace-nowrap"
               >
                 [{cmd}]
               </button>
@@ -174,7 +179,7 @@ export const TmuxStatusBar = ({
             <button
               type="button"
               onClick={() => setInput(suggestions[0])}
-              className="hidden md:inline text-term-active shrink-0"
+              className="min-h-[28px] px-1.5 text-term-active hover:underline shrink-0"
             >
               Tab→ {suggestions[0]}
               {suggestions.length > 1 ? ` (+${suggestions.length - 1})` : ""}
@@ -187,11 +192,11 @@ export const TmuxStatusBar = ({
             e.preventDefault();
             submitCommand(input);
           }}
-          className="flex items-center gap-2 bg-term-bg border border-term-border focus-within:border-term-active px-2.5 py-1 text-xs"
+          className="flex items-center gap-2 bg-term-bg border border-term-border-control focus-within:border-term-active px-2.5 py-1.5 text-xs"
         >
           <span className="shrink-0 select-none">
-            <span className="text-term-secondary">aeriel@arch-ai</span>
-            <span className="text-term-muted">:</span>
+            <span className="hidden sm:inline text-term-secondary">aeriel@arch-ai</span>
+            <span className="hidden sm:inline text-term-muted">:</span>
             <span className="text-term-active">{cwd}</span>
             <span className="text-term-text ml-1">$</span>
           </span>
@@ -205,16 +210,17 @@ export const TmuxStatusBar = ({
               setHistoryIdx(-1);
             }}
             onKeyDown={handleKeyDown}
-            placeholder="type command (help, journalctl, vit, cat cv.md, grep LiteLLM)..."
+            placeholder="help, vit, cat cv.md, grep LiteLLM..."
             aria-label="Interactive Linux terminal prompt"
-            className="flex-1 bg-transparent text-term-text placeholder:text-term-muted focus:outline-none min-w-0"
+            className="flex-1 bg-transparent text-base sm:text-xs text-term-text placeholder:text-term-muted focus:outline-none min-w-0"
           />
 
           {cliOutput.length > 0 && (
             <button
               type="button"
-              onClick={() => setDrawerOpen((prev) => !prev)}
-              className="text-[11px] text-term-muted hover:text-term-active shrink-0"
+              aria-expanded={drawerOpen}
+              onClick={() => onSetDrawerOpen((prev) => !prev)}
+              className="min-h-[28px] px-1.5 text-xs text-term-muted hover:text-term-active shrink-0"
             >
               [{drawerOpen ? "hide_log" : "show_log"}]
             </button>
@@ -222,12 +228,12 @@ export const TmuxStatusBar = ({
 
           <button
             type="submit"
-            className="text-[11px] text-term-active hover:underline shrink-0"
+            className="min-h-[28px] px-2 text-xs text-term-active font-semibold hover:bg-term-active hover:text-term-bg transition-colors shrink-0"
           >
             [enter]
           </button>
 
-          <span className="hidden lg:inline text-[11px] text-term-muted border-l border-term-border pl-2 shrink-0">
+          <span className="hidden lg:inline text-xs text-term-muted border-l border-term-border pl-2 shrink-0">
             tmux:{workspace}
           </span>
         </form>

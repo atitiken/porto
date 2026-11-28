@@ -1,0 +1,21 @@
+{
+  "name": "Aeriel Nathen — AI Research Engineer & Data Scientist",
+  "short_name": "aeriel@arch-ai",
+  "description": "Interactive Linux tmux terminal portfolio featuring custom Vision Transformer research, 2025–2026 engineering devlog, and CV.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

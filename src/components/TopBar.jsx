@@ -13,28 +13,59 @@ export const TopBar = ({
 
   return (
     <header className="sticky top-0 z-30 border-b border-term-border bg-term-surface no-print">
-      <div className="w-full px-3 h-9 flex items-center justify-between gap-3 text-xs font-mono">
-        {/* Left: tmux session tag + path */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <span className="px-1.5 py-0.5 bg-term-active text-term-bg font-bold">
-            [arch-ai]
-          </span>
-          <span className="hidden md:inline text-term-muted">{activeWs.path}</span>
+      <div className="w-full px-3 py-1.5 md:py-0 md:min-h-[42px] flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs font-mono">
+        {/* Row 1 on mobile / Left + Right on desktop */}
+        <div className="flex items-center justify-between gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => onSelectWorkspace("home")}
+              className="min-h-[28px] px-2 py-0.5 bg-term-active text-term-bg font-bold shrink-0"
+              title="Return to overview (1)"
+            >
+              [arch-ai]
+            </button>
+            <span className="text-term-muted truncate">{activeWs.path}</span>
+          </div>
+
+          {/* Mobile utility buttons */}
+          <div className="flex md:hidden items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onFocusCli}
+              className="min-h-[32px] px-2 text-term-muted hover:text-term-active border border-term-border-control transition-colors"
+              title="Focus terminal prompt"
+            >
+              [cmd]
+            </button>
+            <button
+              type="button"
+              onClick={onCycleTheme}
+              className="min-h-[32px] px-2 text-term-muted hover:text-term-active border border-term-border-control transition-colors"
+              title="Cycle dark terminal preset (carbon / mono / tty)"
+            >
+              [{THEMES[themeId].badge}]
+            </button>
+          </div>
         </div>
 
-        {/* Center: tmux window tabs */}
-        <nav aria-label="Workspaces" className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        {/* Workspace tabs: clean 3x2 grid on small mobile (zero clipping), single strip on md+ */}
+        <nav
+          aria-label="Portfolio sections"
+          className="grid grid-cols-3 sm:flex sm:flex-wrap md:flex-nowrap items-center gap-1"
+        >
           {WORKSPACES.map((ws) => {
             const active = ws.id === workspace;
             return (
               <button
                 key={ws.id}
                 type="button"
+                aria-current={active ? "page" : undefined}
                 onClick={() => onSelectWorkspace(ws.id)}
-                className={`relative px-2 py-0.5 whitespace-nowrap transition-colors ${
+                className={`relative min-h-[34px] md:min-h-[28px] px-2.5 py-1 text-center whitespace-nowrap transition-colors ${
                   active
                     ? "text-term-bg font-bold"
-                    : "text-term-muted hover:text-term-text"
+                    : "text-term-muted hover:text-term-text hover:bg-term-elevated"
                 }`}
               >
                 {active && (
@@ -53,12 +84,12 @@ export const TopBar = ({
           })}
         </nav>
 
-        {/* Right: Keyboard hints + theme switch */}
-        <div className="flex items-center gap-3 shrink-0 text-[11px]">
+        {/* Desktop right utility buttons */}
+        <div className="hidden md:flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onFocusCli}
-            className="hidden sm:inline text-term-muted hover:text-term-active transition-colors"
+            className="min-h-[28px] px-2 text-term-muted hover:text-term-active transition-colors"
             title="Focus command line (/ or Ctrl+K)"
           >
             [/:cmd]
@@ -67,7 +98,7 @@ export const TopBar = ({
           <button
             type="button"
             onClick={onCycleTheme}
-            className="text-term-muted hover:text-term-active transition-colors"
+            className="min-h-[28px] px-2 text-term-muted hover:text-term-active transition-colors"
             title="Cycle dark terminal preset (carbon / mono / tty)"
           >
             [theme:{THEMES[themeId].badge}]

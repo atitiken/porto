@@ -1,10 +1,10 @@
-import pythonCert from "../assets/python.png";
-import mlCert from "../assets/machinelearning.png";
-import dlCert from "../assets/deeplearning.png";
-import cvCert from "../assets/computervision.png";
-import cleanCert from "../assets/datacleaning.png";
-import ethicsCert from "../assets/AIethics.png";
-import explainCert from "../assets/explain.png";
+import pythonCert from "../assets/python.webp";
+import mlCert from "../assets/machinelearning.webp";
+import dlCert from "../assets/deeplearning.webp";
+import cvCert from "../assets/computervision.webp";
+import cleanCert from "../assets/datacleaning.webp";
+import ethicsCert from "../assets/AIethics.webp";
+import explainCert from "../assets/explain.webp";
 
 export const PROFILE = {
   name: "Aeriel Nathen",
@@ -579,14 +579,6 @@ export const CERTIFICATIONS = [
     link: "https://www.kaggle.com/learn/certification/aerielnathen/data-cleaning",
     image: cleanCert,
     summary: "Handling missingness, scaling/normalization, date parsing, encoding, and fuzzy dedup.",
-  },
-  {
-    id: "data-visualization",
-    title: "Data Visualization",
-    issuer: "Kaggle Learn • 2025",
-    link: "https://www.kaggle.com/learn/certification/aerielnathen/data-visualization",
-    image: null,
-    summary: "Visual encodings, distributions, trends, and analytical plotting workflows.",
   },
   {
     id: "ml-explainability",

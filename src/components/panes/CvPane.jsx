@@ -10,31 +10,31 @@ export const CvPane = ({ onNavigate }) => {
   return (
     <>
       {/* Flat nvim-buffer CV View */}
-      <div className="space-y-6 text-xs no-print max-w-5xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-term-border pb-2.5">
+      <div className="space-y-6 text-xs no-print max-w-4xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-term-border pb-3">
           <div>
             <div>
               <span className="text-term-secondary">aeriel@arch-ai</span>
               <span className="text-term-muted">:</span>
               <span className="text-term-active">~</span>$ nvim ~/cv.md
             </div>
-            <div className="text-[11px] text-term-warn mt-1">
+            <div className="text-xs text-term-warn mt-1">
               [masked] company name, unreleased ViT codename, and personal phone omitted.
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
             <button
               type="button"
               onClick={handlePrint}
-              className="px-2.5 py-1 bg-term-active text-term-bg font-bold hover:opacity-90 transition-opacity"
+              className="min-h-[34px] px-3 py-1.5 bg-term-active text-term-bg font-bold hover:opacity-90 transition-opacity"
             >
               [print / export masked pdf]
             </button>
             <button
               type="button"
               onClick={() => onNavigate("contact")}
-              className="px-2.5 py-1 border border-term-border text-term-text hover:border-term-active hover:text-term-active transition-colors"
+              className="min-h-[34px] px-3 py-1.5 border border-term-border-control text-term-text hover:border-term-active hover:text-term-active transition-colors"
             >
               [request full cv]
             </button>
@@ -42,15 +42,17 @@ export const CvPane = ({ onNavigate }) => {
         </div>
 
         {/* Header */}
-        <section className="space-y-1.5 border-b border-term-border pb-4">
+        <section className="space-y-2 border-b border-term-border pb-4">
           <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-            <h1 className="text-lg sm:text-xl font-bold text-term-text font-sans">
-              # {PROFILE.name}
+            <h1 className="font-sans text-xl sm:text-2xl font-bold text-term-text">
+              {PROFILE.name}
             </h1>
             <span className="text-term-muted">{PROFILE.location}</span>
           </div>
-          <div className="text-term-active flex flex-wrap gap-x-4 gap-y-1">
-            <span>{PROFILE.email}</span>
+          <div className="text-term-active flex flex-wrap gap-x-4 gap-y-1.5">
+            <a href={`mailto:${PROFILE.email}`} className="hover:underline">
+              {PROFILE.email}
+            </a>
             <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="hover:underline">
               linkedin.com/in/aerielnathen
             </a>
@@ -58,19 +60,25 @@ export const CvPane = ({ onNavigate }) => {
               github.com/atitiken
             </a>
           </div>
-          <p className="text-term-text/90 leading-relaxed pt-1">{PROFILE.summary}</p>
+          <p className="font-sans text-sm text-term-text/95 leading-relaxed pt-1 max-w-[68ch]">
+            {PROFILE.summary}
+          </p>
         </section>
 
         {/* Education */}
         <section className="space-y-2 border-b border-term-border pb-4">
           <h2 className="text-term-active font-bold uppercase tracking-wider">## Education</h2>
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5">
             <div>
-              <span className="font-bold text-term-text">{PROFILE.education.institution}</span>
+              <span className="font-sans text-sm font-bold text-term-text">
+                {PROFILE.education.institution}
+              </span>
               <span className="text-term-secondary ml-2">| GPA: {PROFILE.education.gpa}</span>
-              <div className="text-term-muted mt-0.5">{PROFILE.education.degree}</div>
+              <div className="font-sans text-sm text-term-muted mt-0.5">
+                {PROFILE.education.degree}
+              </div>
             </div>
-            <div className="sm:text-right text-[11px] text-term-muted shrink-0">
+            <div className="sm:text-right text-xs text-term-muted shrink-0">
               <div>{PROFILE.education.location}</div>
               <div className="text-term-active">{PROFILE.education.period}</div>
             </div>
@@ -84,18 +92,23 @@ export const CvPane = ({ onNavigate }) => {
             {EXPERIENCE.map((exp) => (
               <div key={exp.id} className="space-y-1.5">
                 <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <div>
+                  <div className="font-sans text-sm">
                     <span className="font-bold text-term-text">{exp.role}</span>
                     <span className="text-term-muted"> — {exp.org}</span>
                   </div>
-                  <span className="text-[11px] text-term-active shrink-0">
+                  <span className="text-xs text-term-active shrink-0">
                     {exp.period} • {exp.location}
                   </span>
                 </div>
-                <ul className="space-y-1 text-term-text/90 pl-2">
+                <ul className="space-y-1.5 pl-2 max-w-[68ch]">
                   {exp.highlights.map((h, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="text-term-muted shrink-0">-</span>
+                    <li
+                      key={i}
+                      className="flex items-start gap-2 font-sans text-sm text-term-text/95 leading-relaxed"
+                    >
+                      <span className="font-mono text-xs text-term-muted shrink-0 mt-1" aria-hidden="true">
+                        -
+                      </span>
                       <span>{h}</span>
                     </li>
                   ))}
@@ -112,15 +125,19 @@ export const CvPane = ({ onNavigate }) => {
           </h2>
           <div className="space-y-3">
             {researchProjects.map((proj) => (
-              <div key={proj.id} className="space-y-1">
+              <div key={proj.id} className="space-y-1 max-w-[68ch]">
                 <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                  <span className="font-bold text-term-text">
+                  <span className="font-sans text-sm font-bold text-term-text">
                     {proj.title}{" "}
-                    <span className="text-term-warn font-normal text-[11px]">[{proj.badge}]</span>
+                    <span className="font-mono text-term-warn font-normal text-xs">
+                      [{proj.badge}]
+                    </span>
                   </span>
-                  <span className="text-[11px] text-term-muted">{proj.period}</span>
+                  <span className="text-xs text-term-muted">{proj.period}</span>
                 </div>
-                <p className="text-term-text/90 leading-relaxed pl-2">- {proj.summary}</p>
+                <p className="font-sans text-sm text-term-text/95 leading-relaxed pl-2">
+                  - {proj.summary}
+                </p>
               </div>
             ))}
           </div>
@@ -133,14 +150,17 @@ export const CvPane = ({ onNavigate }) => {
           </h2>
           <div className="space-y-2.5">
             {ACTIVITIES.map((act) => (
-              <div key={act.role} className="space-y-0.5">
+              <div key={act.role} className="space-y-0.5 max-w-[68ch]">
                 <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                  <span className="font-bold text-term-text">
-                    {act.role} <span className="text-term-muted font-normal">— {act.org}</span>
+                  <span className="font-sans text-sm font-bold text-term-text">
+                    {act.role}{" "}
+                    <span className="text-term-muted font-normal">— {act.org}</span>
                   </span>
-                  <span className="text-[11px] text-term-muted">{act.period}</span>
+                  <span className="text-xs text-term-muted">{act.period}</span>
                 </div>
-                <p className="text-term-text/90 pl-2">- {act.details.join(" ")}</p>
+                <p className="font-sans text-sm text-term-text/95 leading-relaxed pl-2">
+                  - {act.details.join(" ")}
+                </p>
               </div>
             ))}
           </div>
@@ -151,22 +171,28 @@ export const CvPane = ({ onNavigate }) => {
           <h2 className="text-term-active font-bold uppercase tracking-wider">
             ## Technical Skills, Certifications &amp; Languages
           </h2>
-          <div className="space-y-1">
+          <div className="space-y-1.5 max-w-[68ch]">
             {TELEMETRY_TABS.manifest.map((g) => (
-              <div key={g.group}>
-                <span className="text-term-secondary font-semibold">{g.group}: </span>
-                <span className="text-term-text/90">{g.items.join(", ")}</span>
+              <div key={g.group} className="font-sans text-sm leading-relaxed">
+                <span className="font-mono text-xs text-term-secondary font-semibold">
+                  {g.group}:{" "}
+                </span>
+                <span className="text-term-text/95">{g.items.join(", ")}</span>
               </div>
             ))}
-            <div>
-              <span className="text-term-secondary font-semibold">kaggle_learn_2025: </span>
-              <span className="text-term-text/90">
+            <div className="font-sans text-sm leading-relaxed">
+              <span className="font-mono text-xs text-term-secondary font-semibold">
+                kaggle_learn_2025:{" "}
+              </span>
+              <span className="text-term-text/95">
                 {CERTIFICATIONS.map((c) => c.title).join("; ")}
               </span>
             </div>
-            <div>
-              <span className="text-term-secondary font-semibold">languages: </span>
-              <span className="text-term-text/90">
+            <div className="font-sans text-sm leading-relaxed">
+              <span className="font-mono text-xs text-term-secondary font-semibold">
+                languages:{" "}
+              </span>
+              <span className="text-term-text/95">
                 {PROFILE.languages.map((l) => `${l.name} (${l.level})`).join(" • ")}
               </span>
             </div>
@@ -250,10 +276,15 @@ export const CvPane = ({ onNavigate }) => {
           </div>
         </div>
 
-        <div>
+        <div className="space-y-0.5">
           <h2 className="font-bold uppercase text-xs border-b border-gray-300 pb-0.5 mb-1">
-            Skills &amp; Certifications
+            Technical Skills, Certifications &amp; Languages
           </h2>
+          {TELEMETRY_TABS.manifest.map((g) => (
+            <p key={g.group}>
+              <strong>{g.group}:</strong> {g.items.join(", ")}
+            </p>
+          ))}
           <p>
             <strong>Kaggle Learn (2025):</strong> {CERTIFICATIONS.map((c) => c.title).join(", ")}
           </p>

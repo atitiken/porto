@@ -17,6 +17,12 @@ _private/
 Monthly report sampul.pdf
 Aeriel_Resume_with_photo.pdf
 
+# Local AI agent skills & Impeccable review snapshots
+.agent/
+.agents/
+.gemini/
+.impeccable/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

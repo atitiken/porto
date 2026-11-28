@@ -8,12 +8,12 @@ import {
 import { THEMES, THEME_ORDER } from "./themes";
 
 export const WORKSPACES = [
-  { id: "home", num: "0", keyHint: "1", label: "home", path: "~" },
-  { id: "devlog", num: "1", keyHint: "2", label: "devlog", path: "~/devlog" },
-  { id: "projects", num: "2", keyHint: "3", label: "projects", path: "~/projects" },
-  { id: "cv", num: "3", keyHint: "4", label: "cv", path: "~/cv.md" },
-  { id: "certs", num: "4", keyHint: "5", label: "certs", path: "~/certs" },
-  { id: "contact", num: "5", keyHint: "6", label: "contact", path: "~/contact.sh" },
+  { id: "home", num: "1", keyHint: "1", label: "home", title: "Overview", path: "~" },
+  { id: "devlog", num: "2", keyHint: "2", label: "devlog", title: "Devlog", path: "~/devlog" },
+  { id: "projects", num: "3", keyHint: "3", label: "projects", title: "Projects", path: "~/projects" },
+  { id: "cv", num: "4", keyHint: "4", label: "cv", title: "CV", path: "~/cv.md" },
+  { id: "certs", num: "5", keyHint: "5", label: "certs", title: "Certs", path: "~/certs" },
+  { id: "contact", num: "6", keyHint: "6", label: "contact", title: "Contact", path: "~/contact.sh" },
 ];
 
 const VFS_DIRS = {
@@ -42,18 +42,15 @@ const VFS_DIRS = {
     type: "file",
   })),
   "~/certs": CERTIFICATIONS.map((c, idx) => ({
-    name: `${String(idx + 1).padStart(2, "0")}_${c.id}.${c.image ? "png" : "cert"}`,
+    name: `${String(idx + 1).padStart(2, "0")}_${c.id}.${c.image ? "webp" : "cert"}`,
     type: "file",
   })),
 };
 
 export const QUICK_COMMANDS = [
-  "neofetch",
-  "journalctl",
-  "ls projects/",
-  "cat cv.md",
   "vit",
-  "theme",
+  "grep LiteLLM",
+  "cat cv.md",
   "help",
 ];
 
@@ -393,7 +390,7 @@ export function executeTerminalCommand(rawInput, context) {
     const normalizedArg = normalizeHomePath(argLower)
       .replace(/^\.\//, "")
       .replace(/^(?:~\/)?(?:devlog|projects\/archive|projects|certs)\//, "");
-    const cleanName = normalizedArg.replace(/\.(md|log|sh|png|cert)$/, "");
+    const cleanName = normalizedArg.replace(/\.(md|log|sh|png|webp|cert)$/, "");
 
     if (cleanName === "cv" || cleanName === "resume") {
       setWorkspace("cv", "~");
@@ -499,7 +496,7 @@ export function executeTerminalCommand(rawInput, context) {
         ...logHits.map((d) => ({ type: "text", text: `  ~/devlog/${d.id}.log :: [${d.date}] ${d.title}` })),
         ...certHits.map((c) => ({
           type: "text",
-          text: `  ~/certs/${String(CERTIFICATIONS.indexOf(c) + 1).padStart(2, "0")}_${c.id}.${c.image ? "png" : "cert"} :: ${c.title}`,
+          text: `  ~/certs/${String(CERTIFICATIONS.indexOf(c) + 1).padStart(2, "0")}_${c.id}.${c.image ? "webp" : "cert"} :: ${c.title}`,
         })),
         ...(cvHit ? [{ type: "muted", text: `  ~/cv.md :: Education & Experience matched "${argStr}"` }] : []),
       ],
